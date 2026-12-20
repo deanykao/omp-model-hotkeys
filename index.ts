@@ -24,6 +24,7 @@ function loadBindings(): Bindings {
 }
 
 export default function modelHotkeys(pi: ExtensionAPI) {
+	let pin: { hadRuntimeLayer: boolean; prev: string | undefined } | undefined;
 	const scope = pi.pi.settings;
 
 	const setAdvisor = (value: string, notify: (msg: string, level: "info" | "warning") => void) => {
@@ -31,9 +32,21 @@ export default function modelHotkeys(pi: ExtensionAPI) {
 		if (!enabled) return notify("model-hotkeys: advisor.enabled setting not found", "warning");
 		const roles = lookup("modelRoles");
 		if (value !== "off" && !roles) return notify("model-hotkeys: modelRoles setting not found", "warning");
-		// "on" drops an earlier model override so the configured advisor model applies; a spec pins one.
-		if (value === "on") roles!.clearOverride(scope);
-		else if (value !== "off") roles!.override(scope, { ...(roles!.get(scope) as Record<string, string>), advisor: value });
+		const current = () => ({ ...(roles!.get(scope) as Record<string, string>) });
+		if (value === "on") {
+			// Undo only our own pin: drop the layer if we created it, else restore just the advisor key.
+			if (pin) {
+				if (!pin.hadRuntimeLayer) roles!.clearOverride(scope);
+				else {
+					const { advisor: _pinned, ...rest } = current();
+					roles!.override(scope, pin.prev === undefined ? rest : { ...rest, advisor: pin.prev });
+				}
+				pin = undefined;
+			}
+		} else if (value !== "off") {
+			pin ??= { hadRuntimeLayer: roles!.provenance(scope) === "runtime", prev: current().advisor };
+			roles!.override(scope, { ...current(), advisor: value });
+		}
 		enabled.override(scope, value !== "off");
 		notify(`Advisor: ${value}`, "info");
 	};
