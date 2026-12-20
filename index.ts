@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
-// chord -> model spec ("provider/id", bare id, or role alias like "@slow"); optional ":level" thinking suffix
+// chord -> model spec ("provider/id", bare id, or role alias like "@slow")
 type Bindings = Record<string, string>;
 
 const CONFIG_PATH = process.env.OMP_MODEL_HOTKEYS ?? join(homedir(), ".omp", "agent", "model-hotkeys.json");
