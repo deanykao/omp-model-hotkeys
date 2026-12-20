@@ -13,7 +13,13 @@ Restart omp (shortcuts bind before `session_start`).
 ## Configure
 
 Create `~/.omp/agent/model-hotkeys.json` (override path with `OMP_MODEL_HOTKEYS`); see `model-hotkeys.example.json`.
-Keys are chords, values are a model spec: `provider/id`, bare id, or a role alias like `@slow`.
+Keys are chords. A value is a model spec (`provider/id`, bare id, or a role alias like `@slow`) or an object:
+
+- `model`: model spec
+- `thinking`: `off|minimal|low|medium|high|xhigh|max|auto`
+- `advisor`: `"on"`, `"off"`, or an advisor model spec (sets the advisor model and turns it on)
+
+Omitted fields leave the current state alone. Advisor changes are session-only runtime overrides; nothing is written to `config.yml`.
 Without a file, defaults are `alt+1`=`@smol`, `alt+2`=`@task`, `alt+3`=`@slow`.
 
 Notes:
