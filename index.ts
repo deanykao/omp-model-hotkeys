@@ -48,7 +48,8 @@ export default function modelHotkeys(pi: ExtensionAPI) {
 			roles!.override(scope, { ...current(), advisor: value });
 		}
 		enabled.override(scope, value !== "off");
-		notify(`Advisor: ${value}`, "info");
+		const model = value === "off" ? "" : ` (${current().advisor ?? "fallback: slow role"})`;
+		notify(`Advisor: ${value === "off" ? "off" : "on"}${model}`, "info");
 	};
 
 	for (const [chord, binding] of Object.entries(loadBindings())) {
