@@ -29,17 +29,18 @@ export default function modelHotkeys(pi: ExtensionAPI) {
 	const setAdvisor = (value: string, notify: (msg: string, level: "info" | "warning") => void) => {
 		const enabled = lookup("advisor.enabled");
 		if (!enabled) return notify("model-hotkeys: advisor.enabled setting not found", "warning");
-		if (value !== "on" && value !== "off") {
-			const roles = lookup("modelRoles");
-			if (!roles) return notify("model-hotkeys: modelRoles setting not found", "warning");
-			roles.override(scope, { ...(roles.get(scope) as Record<string, string>), advisor: value });
-		}
+		const roles = lookup("modelRoles");
+		if (value !== "off" && !roles) return notify("model-hotkeys: modelRoles setting not found", "warning");
+		// "on" drops an earlier model override so the configured advisor model applies; a spec pins one.
+		if (value === "on") roles!.clearOverride(scope);
+		else if (value !== "off") roles!.override(scope, { ...(roles!.get(scope) as Record<string, string>), advisor: value });
 		enabled.override(scope, value !== "off");
 		notify(`Advisor: ${value}`, "info");
 	};
 
 	for (const [chord, binding] of Object.entries(loadBindings())) {
 		const { model: spec, thinking, advisor } = typeof binding === "string" ? { model: binding } : binding;
+		if (thinking && !THINKING.includes(thinking)) throw new Error(`model-hotkeys: ${chord}: unknown thinking level "${thinking}"`);
 		pi.registerShortcut(chord, {
 			description: `Switch: ${[spec, thinking && `thinking=${thinking}`, advisor && `advisor=${advisor}`].filter(Boolean).join(" ")}`,
 			handler: async ctx => {
@@ -50,7 +51,6 @@ export default function modelHotkeys(pi: ExtensionAPI) {
 					if (!(await pi.setModel(model))) return warn(`no credentials for ${model.id}`);
 					ctx.ui.notify(`Model: ${model.id}`, "info");
 				}
-				if (thinking && !THINKING.includes(thinking)) return warn(`unknown thinking level "${thinking}"`);
 				if (thinking) {
 					pi.setThinkingLevel(thinking as Parameters<typeof pi.setThinkingLevel>[0]);
 					ctx.ui.notify(`Thinking: ${thinking}`, "info");
