@@ -1,0 +1,6 @@
+{
+  "alt+1": "@smol",
+  "alt+2": "anthropic/claude-sonnet-5-5",
+  "alt+3": "anthropic/claude-opus-5-5",
+  "ctrl+alt+g": "openai/gpt-5"
+}

@@ -1,0 +1,9 @@
+{
+  "name": "omp-model-hotkeys",
+  "version": "0.1.0",
+  "description": "omp extension: bind hotkeys to specific models",
+  "type": "module",
+  "keywords": ["omp", "pi-package"],
+  "license": "MIT",
+  "pi": { "extensions": ["./index.ts"] }
+}
